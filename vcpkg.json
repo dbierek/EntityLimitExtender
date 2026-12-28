@@ -1,0 +1,9 @@
+{
+    "name": "entitylimitextender",
+    "version": "1.0.0",
+    "dependencies": [
+        "directx-headers",
+        "minhook",
+        "zydis"
+    ]
+}
