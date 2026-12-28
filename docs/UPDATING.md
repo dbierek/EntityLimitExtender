@@ -1,6 +1,6 @@
 # Updating the mod for a new version of the game
 
-Most game updates need no change to the mod. To check a new version, build the project and run `CheckGame`, which is also in the release zip, on the new executable. The game doesn't have to be running:
+Most game updates need no change to the mod. To check a new version, run `CheckGame` on the new executable. Build the project to get it (`_build/x64-Release/CheckGame.exe`), or download the `CheckGame` artifact of a [Build workflow run](https://github.com/dbierek/EntityLimitExtender/actions/workflows/build.yml). It is not in the releases. The game doesn't have to be running:
 
 ```
 CheckGame "C:\Games\HITMAN 3\Retail\HITMAN3.exe"

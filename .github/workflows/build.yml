@@ -64,6 +64,14 @@ jobs:
         name: EntityLimitExtender-Release
         path: _dist-release/*
 
+    # Only for developers. The upload_release job doesn't add it to the release.
+    - name: Archive CheckGame
+      uses: actions/upload-artifact@v4
+      with:
+        name: CheckGame
+        path: _build/x64-Release/CheckGame.exe
+        if-no-files-found: error
+
   upload_release:
     name: Upload release artifacts
     needs: build

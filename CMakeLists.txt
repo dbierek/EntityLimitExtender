@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.15)
 
-project(EntityLimitExtender VERSION 1.0.0 LANGUAGES CXX)
+project(EntityLimitExtender VERSION 1.0.1 LANGUAGES CXX)
 
 # Find latest version at https://github.com/OrfeasZ/ZHMModSDK/releases
 # Set ZHMMODSDK_DIR variable to a local directory to use a local copy of the ZHMModSDK.
@@ -26,6 +26,7 @@ target_include_directories(PatchPlanner PUBLIC src)
 target_link_libraries(PatchPlanner PRIVATE Zydis::Zydis)
 
 # Checks if the mod supports a game executable, without starting the game. See docs/UPDATING.md.
+# Only for developers, so it is not installed, which keeps it out of the release zips.
 add_executable(CheckGame tools/CheckGame.cpp)
 target_link_libraries(CheckGame PRIVATE PatchPlanner)
 
@@ -49,7 +50,7 @@ if (ZHMMODSDK_IMPLOT_LIB)
     target_link_libraries(EntityLimitExtender PRIVATE "${ZHMMODSDK_IMPLOT_LIB}")
 endif ()
 
-install(TARGETS EntityLimitExtender CheckGame
+install(TARGETS EntityLimitExtender
     RUNTIME DESTINATION bin
 )
 
