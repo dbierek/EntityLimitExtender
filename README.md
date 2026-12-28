@@ -8,7 +8,7 @@ When the game saves, it collects a reference to every entity it writes in a tabl
 
 1. Download the latest version of [ZHMModSDK](https://github.com/OrfeasZ/ZHMModSDK) and install it.
 2. Download `EntityLimitExtender-Release.zip` from the [releases](https://github.com/dbierek/EntityLimitExtender/releases) and copy `EntityLimitExtender.dll` from it to the ZHMModSDK `mods` folder (e.g. `C:\Games\HITMAN 3\Retail\mods`).
-3. Run the game and once in the main menu, press the `~` key (`^` on QWERTZ layouts) and enable `EntityLimitExtender` from the menu at the top of the screen.
+3. Run the game and once in the main menu, press the `~` key and enable `EntityLimitExtender` from the menu at the top of the screen.
 4. Restart the game. The limit can only be changed while the game is starting.
 
 If you use a debug build of ZHMModSDK, use `EntityLimitExtender-Debug.zip` instead.
