@@ -66,6 +66,12 @@ Adding an entry is one small function, but the compiler inlined it in over a hun
 
 `src/EntityLimitExtender.cpp` then compares all of the instructions with those in memory, and only if every one matches, patches them before the engine starts.
 
+## Versions of ZHMModSDK
+
+One DLL works with v4.2.1 of the SDK and with its later `master` branch, which exports ImGui instead of having every mod link its own copy. `src/Gui.cpp` uses the SDK's ImGui functions if there are any, and the mod's own copy otherwise. To use another ImGui function in the mod, add it there, and don't call the `ImGui` namespace directly, because that crashes on `master` when the menu opens.
+
+If the SDK changes one of those functions, the mod still raises the limit, but logs a warning and has no menu.
+
 ## When it prints NOT SUPPORTED
 
 The message says which step failed.

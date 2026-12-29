@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.15)
 
-project(EntityLimitExtender VERSION 1.0.1 LANGUAGES CXX)
+project(EntityLimitExtender VERSION 1.0.2 LANGUAGES CXX)
 
 # Find latest version at https://github.com/OrfeasZ/ZHMModSDK/releases
 # Set ZHMMODSDK_DIR variable to a local directory to use a local copy of the ZHMModSDK.
@@ -33,6 +33,8 @@ target_link_libraries(CheckGame PRIVATE PatchPlanner)
 add_library(EntityLimitExtender SHARED
     src/EntityLimitExtender.cpp
     src/EntityLimitExtender.h
+    src/Gui.cpp
+    src/Gui.h
 )
 target_link_libraries(EntityLimitExtender PRIVATE
     PatchPlanner

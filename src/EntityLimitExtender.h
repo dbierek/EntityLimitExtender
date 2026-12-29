@@ -32,6 +32,7 @@ private:
     static std::atomic<uint32_t> s_LastSaveCount;
 
     void* m_HookTarget = nullptr;
+    bool m_CanDraw = false;
     bool m_ShowWindow = false;
     /** The limit to use from the next start of the game. */
     uint32_t m_ConfiguredLimit = 0;

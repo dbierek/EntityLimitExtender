@@ -13,6 +13,8 @@
 
 #include <MinHook.h>
 
+#include "Gui.h"
+
 namespace {
     constexpr std::string_view c_SettingsSection = "general";
     constexpr std::string_view c_LimitSetting = "limit";
@@ -65,6 +67,14 @@ EntityLimitExtender::~EntityLimitExtender() {
 }
 
 void EntityLimitExtender::Init() {
+    m_CanDraw = Gui::Init();
+
+    if (!m_CanDraw)
+        Logger::Warn(
+            "[EntityLimitExtender] This version of the SDK is not supported by the mod's menu, so it is turned off. "
+            "Raising the limit is not affected by that."
+        );
+
     m_ConfiguredLimit = ClampLimit(GetSettingUInt(c_SettingsSection, c_LimitSetting, c_DefaultLimit), c_LimitGranularity);
 
     const auto s_Plan = PatchPlanner::CreatePlan(GetGameExecutable());
@@ -204,44 +214,42 @@ void __fastcall EntityLimitExtender::SerializeReferencesDetour(const uintptr_t p
 }
 
 void EntityLimitExtender::OnDrawMenu() {
-    if (ImGui::Button(ICON_MD_DATA_ARRAY " ENTITY LIMIT"))
+    if (m_CanDraw && Gui::Button(ICON_MD_DATA_ARRAY " ENTITY LIMIT"))
         m_ShowWindow = !m_ShowWindow;
 }
 
 void EntityLimitExtender::OnDrawUI(const bool p_HasFocus) {
-    if (!p_HasFocus || !m_ShowWindow)
+    if (!m_CanDraw || !p_HasFocus || !m_ShowWindow)
         return;
 
-    if (ImGui::Begin(ICON_MD_DATA_ARRAY " Entity Limit", &m_ShowWindow, ImGuiWindowFlags_AlwaysAutoResize)) {
+    if (Gui::Begin(ICON_MD_DATA_ARRAY " Entity Limit", &m_ShowWindow, ImGuiWindowFlags_AlwaysAutoResize)) {
         const uint32_t s_CurrentLimit = s_Limit;
 
         if (!m_Error.empty()) {
-            ImGui::PushTextWrapPos(ImGui::GetFontSize() * 30.f);
-            ImGui::TextUnformatted(m_Error.c_str());
-            ImGui::PopTextWrapPos();
+            Gui::TextWrapped(m_Error, 30.f);
         }
         else {
-            ImGui::Text("Current limit: %u", s_CurrentLimit);
+            Gui::Text(fmt::format("Current limit: {}", s_CurrentLimit));
 
             if (const uint32_t s_Count = s_LastSaveCount; s_Count != 0)
-                ImGui::Text("Last save: %u (%.1f%%)", s_Count, 100.0 * s_Count / s_CurrentLimit);
+                Gui::Text(fmt::format("Last save: {} ({:.1f}%)", s_Count, 100.0 * s_Count / s_CurrentLimit));
             else
-                ImGui::TextUnformatted("Last save: none yet");
+                Gui::Text("Last save: none yet");
         }
 
-        ImGui::Separator();
-        ImGui::InputScalar("Limit", ImGuiDataType_U32, &m_ConfiguredLimit);
+        Gui::Separator();
+        Gui::InputUInt("Limit", &m_ConfiguredLimit);
 
-        if (ImGui::IsItemDeactivatedAfterEdit()) {
+        if (Gui::IsItemDeactivatedAfterEdit()) {
             // The game's own limit is applied as the minimum on startup, where it is known.
             m_ConfiguredLimit = ClampLimit(m_ConfiguredLimit, c_LimitGranularity);
             SetSettingUInt(c_SettingsSection, c_LimitSetting, m_ConfiguredLimit);
         }
 
         if (m_ConfiguredLimit != s_CurrentLimit)
-            ImGui::TextUnformatted("Restart the game to apply the new limit.");
+            Gui::Text("Restart the game to apply the new limit.");
     }
-    ImGui::End();
+    Gui::End();
 }
 
 DEFINE_ZHM_PLUGIN(EntityLimitExtender);
