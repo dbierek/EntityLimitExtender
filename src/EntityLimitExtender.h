@@ -27,6 +27,7 @@ private:
     static PatchPlanner::SerializeReferences s_Offsets;
     static uint32_t s_CountOffset;
     static std::atomic<uint32_t> s_Limit;
+    static std::string s_SettingsFileName;
 
     void* m_HookTarget = nullptr;
 };

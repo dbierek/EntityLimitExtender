@@ -6,6 +6,10 @@ When the game saves, it collects a reference to every entity it writes in a tabl
 
 ## Installation Instructions
 
+Install the mod either by hand or with the [Simple Mod Framework](https://github.com/hitman-rs/simple-mod-framework) (SMF), not both. The SDK would treat them as two separate mods.
+
+### By hand
+
 1. Download the latest version of [ZHMModSDK](https://github.com/OrfeasZ/ZHMModSDK) and install it.
 2. Download `EntityLimitExtender-Release.zip` from the [releases](https://github.com/dbierek/EntityLimitExtender/releases) and copy `EntityLimitExtender.dll` from it to the ZHMModSDK `mods` folder (e.g. `C:\Games\HITMAN 3\Retail\mods`).
 3. Run the game and once in the main menu, press the `~` key and enable `EntityLimitExtender` from the menu at the top of the screen.
@@ -13,11 +17,22 @@ When the game saves, it collects a reference to every entity it writes in a tabl
 
 If you use a debug build of ZHMModSDK, use `EntityLimitExtender-Debug.zip` instead.
 
+### With SMF
+
+1. Install ZHMModSDK from the Settings page in SMF, if you don't have it yet.
+2. If you installed this mod by hand before, delete `EntityLimitExtender.dll` from the ZHMModSDK `mods` folder.
+3. Download the SMF version from [Nexus Mods](https://www.nexusmods.com/hitman3/mods/1778), add it in SMF with **Add a Mod**, enable it and apply your mods. SMF asks if you trust the DLL in it; approve it.
+4. Run the game and once in the main menu, press the `~` key and enable `Entity Limit Extender - EntityLimitExtender` from the menu at the top of the screen.
+5. Restart the game.
+
 ## Usage
 
 The mod needs no setup. On every save, it writes to the SDK console how many entity references the save uses, as a warning from 80% of the limit.
 
-The default limit of 2,000,000 should be enough for almost any mission. To change it, create `entitylimitextender.ini` in the `mods` folder with the limit you want, and restart the game:
+The default limit of 2,000,000 should be enough for almost any mission. To change it, create a settings file in the ZHMModSDK `mods` folder with the limit you want, and restart the game. Its name depends on how you installed the mod:
+
+- By hand: `EntityLimitExtender.ini`
+- With SMF: `Entity Limit Extender - EntityLimitExtender.ini`
 
 ```ini
 [general]
@@ -32,6 +47,19 @@ The limit can be up to 10,000,000. Each reference takes 8 bytes in the table, so
 - The mod only raises this one limit. A very large mission can still run into other limits, such as memory.
 - Turning the mod off takes effect after a restart.
 - [H3-Crash-Debug-Helper](https://github.com/piepieonline/H3-Crash-Debug-Helper) also reports how many references a save uses, but it reads the count from where the game normally keeps it. With this mod the count has moved, so ignore that report and use this mod's instead.
+
+## For mod authors
+
+If your SMF mod needs a higher entity limit, add this mod to the `conditions` in your `manifest.json`:
+
+```json
+"conditions": {
+    "supportedGames": ["h3"],
+    "requiredMods": ["AtomicForce.EntityLimitExtender@1.1.1"]
+}
+```
+
+SMF then doesn't let anyone use your mod without this one. It can't check that the mod is also enabled in the SDK menu, so mention that on your mod's page.
 
 ## Game updates
 

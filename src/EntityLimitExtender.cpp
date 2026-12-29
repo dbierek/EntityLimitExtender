@@ -31,11 +31,11 @@ namespace {
         return s_Limit - s_Limit % c_LimitGranularity;
     }
 
-    std::filesystem::path GetGameExecutable() {
+    std::filesystem::path GetModulePath(const HMODULE p_Module) {
         std::wstring s_Path(MAX_PATH, L'\0');
 
         while (true) {
-            const DWORD s_Length = GetModuleFileNameW(nullptr, s_Path.data(), static_cast<DWORD>(s_Path.size()));
+            const DWORD s_Length = GetModuleFileNameW(p_Module, s_Path.data(), static_cast<DWORD>(s_Path.size()));
 
             if (s_Length < s_Path.size()) {
                 s_Path.resize(s_Length);
@@ -45,12 +45,25 @@ namespace {
             s_Path.resize(s_Path.size() * 2);
         }
     }
+
+    /** The SDK names the settings file after the DLL, which doesn't always have the same name. SMF renames it. */
+    std::string GetSettingsFileName() {
+        HMODULE s_Module = nullptr;
+
+        GetModuleHandleExW(
+            GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
+            reinterpret_cast<LPCWSTR>(&GetSettingsFileName), &s_Module
+        );
+
+        return GetModulePath(s_Module).filename().replace_extension(".ini").string();
+    }
 }
 
 EntityLimitExtender::SerializeReferences_t EntityLimitExtender::s_OriginalSerializeReferences = nullptr;
 PatchPlanner::SerializeReferences EntityLimitExtender::s_Offsets = {};
 uint32_t EntityLimitExtender::s_CountOffset = 0;
 std::atomic<uint32_t> EntityLimitExtender::s_Limit = 0;
+std::string EntityLimitExtender::s_SettingsFileName;
 
 EntityLimitExtender::~EntityLimitExtender() {
     // The patches stay in place. They don't depend on this mod being loaded, and undoing them while a save is in
@@ -63,7 +76,7 @@ EntityLimitExtender::~EntityLimitExtender() {
 }
 
 void EntityLimitExtender::Init() {
-    const auto s_Plan = PatchPlanner::CreatePlan(GetGameExecutable());
+    const auto s_Plan = PatchPlanner::CreatePlan(GetModulePath(nullptr));
 
     if (!s_Plan) {
         Logger::Error(
@@ -152,6 +165,7 @@ std::string EntityLimitExtender::ApplyPatches(const PatchPlanner::Plan& p_Plan, 
 }
 
 void EntityLimitExtender::InstallUsageHook(const PatchPlanner::Plan& p_Plan) {
+    s_SettingsFileName = GetSettingsFileName();
     s_Offsets = p_Plan.Serialize;
     s_CountOffset = s_Limit * static_cast<uint32_t>(sizeof(uint64_t));
 
@@ -190,8 +204,8 @@ void __fastcall EntityLimitExtender::SerializeReferencesDetour(const uintptr_t p
     if (s_Count >= static_cast<uint64_t>(s_CurrentLimit) * c_WarnPercent / 100)
         Logger::Warn(
             "[EntityLimitExtender] This save uses {} of {} entity references. Going over the limit crashes the game. "
-            "To raise it, change limit in mods\\entitylimitextender.ini and restart the game.",
-            s_Count, s_CurrentLimit
+            "To raise it, set limit in mods\\{} and restart the game.",
+            s_Count, s_CurrentLimit, s_SettingsFileName
         );
     else
         Logger::Info("[EntityLimitExtender] This save uses {} of {} entity references.", s_Count, s_CurrentLimit);

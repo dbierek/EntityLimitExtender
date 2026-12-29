@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.15)
 
-project(EntityLimitExtender VERSION 1.1.0 LANGUAGES CXX)
+project(EntityLimitExtender VERSION 1.1.1 LANGUAGES CXX)
 
 # Find latest version at https://github.com/OrfeasZ/ZHMModSDK/releases
 # Set ZHMMODSDK_DIR variable to a local directory to use a local copy of the ZHMModSDK.
