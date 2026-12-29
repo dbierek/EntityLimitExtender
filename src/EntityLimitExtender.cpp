@@ -6,14 +6,11 @@
 #include <string_view>
 
 #include <Globals.h>
-#include <IconsMaterialDesign.h>
 #include <Logging.h>
 
 #include <Glacier/ZModule.h>
 
 #include <MinHook.h>
-
-#include "Gui.h"
 
 namespace {
     constexpr std::string_view c_SettingsSection = "general";
@@ -54,7 +51,6 @@ EntityLimitExtender::SerializeReferences_t EntityLimitExtender::s_OriginalSerial
 PatchPlanner::SerializeReferences EntityLimitExtender::s_Offsets = {};
 uint32_t EntityLimitExtender::s_CountOffset = 0;
 std::atomic<uint32_t> EntityLimitExtender::s_Limit = 0;
-std::atomic<uint32_t> EntityLimitExtender::s_LastSaveCount = 0;
 
 EntityLimitExtender::~EntityLimitExtender() {
     // The patches stay in place. They don't depend on this mod being loaded, and undoing them while a save is in
@@ -67,29 +63,20 @@ EntityLimitExtender::~EntityLimitExtender() {
 }
 
 void EntityLimitExtender::Init() {
-    m_CanDraw = Gui::Init();
-
-    if (!m_CanDraw)
-        Logger::Warn(
-            "[EntityLimitExtender] This version of the SDK is not supported by the mod's menu, so it is turned off. "
-            "Raising the limit is not affected by that."
-        );
-
-    m_ConfiguredLimit = ClampLimit(GetSettingUInt(c_SettingsSection, c_LimitSetting, c_DefaultLimit), c_LimitGranularity);
-
     const auto s_Plan = PatchPlanner::CreatePlan(GetGameExecutable());
 
     if (!s_Plan) {
-        m_Error = "This version of the game is not supported: " + s_Plan.error() + ".";
-        Logger::Error("[EntityLimitExtender] {} The limit was not changed.", m_Error);
+        Logger::Error(
+            "[EntityLimitExtender] This version of the game is not supported: {}. The limit was not changed.", s_Plan.error()
+        );
         return;
     }
 
-    m_ConfiguredLimit = std::max(m_ConfiguredLimit, s_Plan->TableLayout.Capacity);
-    m_Error = ApplyPatches(*s_Plan, m_ConfiguredLimit);
+    const auto s_ConfiguredLimit = GetSettingUInt(c_SettingsSection, c_LimitSetting, c_DefaultLimit);
+    const auto s_Error = ApplyPatches(*s_Plan, ClampLimit(s_ConfiguredLimit, s_Plan->TableLayout.Capacity));
 
-    if (!m_Error.empty()) {
-        Logger::Error("[EntityLimitExtender] {} The limit was not changed.", m_Error);
+    if (!s_Error.empty()) {
+        Logger::Error("[EntityLimitExtender] {} The limit was not changed.", s_Error);
         return;
     }
 
@@ -200,56 +187,16 @@ void __fastcall EntityLimitExtender::SerializeReferencesDetour(const uintptr_t p
     const uint32_t s_Count = *reinterpret_cast<uint32_t*>(s_Table + s_CountOffset);
     const uint32_t s_CurrentLimit = s_Limit;
 
-    s_LastSaveCount = s_Count;
-
     if (s_Count >= static_cast<uint64_t>(s_CurrentLimit) * c_WarnPercent / 100)
         Logger::Warn(
-            "[EntityLimitExtender] This save uses {} of {} entity references. Going over the limit crashes the game, so raise it.",
+            "[EntityLimitExtender] This save uses {} of {} entity references. Going over the limit crashes the game. "
+            "To raise it, change limit in mods\\entitylimitextender.ini and restart the game.",
             s_Count, s_CurrentLimit
         );
     else
         Logger::Info("[EntityLimitExtender] This save uses {} of {} entity references.", s_Count, s_CurrentLimit);
 
     s_OriginalSerializeReferences(p_SaveSystem);
-}
-
-void EntityLimitExtender::OnDrawMenu() {
-    if (m_CanDraw && Gui::Button(ICON_MD_DATA_ARRAY " ENTITY LIMIT"))
-        m_ShowWindow = !m_ShowWindow;
-}
-
-void EntityLimitExtender::OnDrawUI(const bool p_HasFocus) {
-    if (!m_CanDraw || !p_HasFocus || !m_ShowWindow)
-        return;
-
-    if (Gui::Begin(ICON_MD_DATA_ARRAY " Entity Limit", &m_ShowWindow, ImGuiWindowFlags_AlwaysAutoResize)) {
-        const uint32_t s_CurrentLimit = s_Limit;
-
-        if (!m_Error.empty()) {
-            Gui::TextWrapped(m_Error, 30.f);
-        }
-        else {
-            Gui::Text(fmt::format("Current limit: {}", s_CurrentLimit));
-
-            if (const uint32_t s_Count = s_LastSaveCount; s_Count != 0)
-                Gui::Text(fmt::format("Last save: {} ({:.1f}%)", s_Count, 100.0 * s_Count / s_CurrentLimit));
-            else
-                Gui::Text("Last save: none yet");
-        }
-
-        Gui::Separator();
-        Gui::InputUInt("Limit", &m_ConfiguredLimit);
-
-        if (Gui::IsItemDeactivatedAfterEdit()) {
-            // The game's own limit is applied as the minimum on startup, where it is known.
-            m_ConfiguredLimit = ClampLimit(m_ConfiguredLimit, c_LimitGranularity);
-            SetSettingUInt(c_SettingsSection, c_LimitSetting, m_ConfiguredLimit);
-        }
-
-        if (m_ConfiguredLimit != s_CurrentLimit)
-            Gui::Text("Restart the game to apply the new limit.");
-    }
-    Gui::End();
 }
 
 DEFINE_ZHM_PLUGIN(EntityLimitExtender);

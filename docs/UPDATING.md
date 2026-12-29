@@ -68,9 +68,7 @@ Adding an entry is one small function, but the compiler inlined it in over a hun
 
 ## Versions of ZHMModSDK
 
-One DLL works with v4.2.1 of the SDK and with its later `master` branch, which exports ImGui instead of having every mod link its own copy. `src/Gui.cpp` uses the SDK's ImGui functions if there are any, and the mod's own copy otherwise. To use another ImGui function in the mod, add it there, and don't call the `ImGui` namespace directly, because that crashes on `master` when the menu opens.
-
-If the SDK changes one of those functions, the mod still raises the limit, but logs a warning and has no menu.
+The mod has no menu, so that one DLL works with v4.2.1 of the SDK and with its later `master` branch. A mod built for v4.2.1 that draws with ImGui crashes on `master` when the SDK menu opens, because `master` has its own build of ImGui that mods must use instead of linking a copy.
 
 ## When it prints NOT SUPPORTED
 

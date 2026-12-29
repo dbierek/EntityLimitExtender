@@ -15,9 +15,16 @@ If you use a debug build of ZHMModSDK, use `EntityLimitExtender-Debug.zip` inste
 
 ## Usage
 
-**ENTITY LIMIT** in the SDK menu shows the current limit and how much of it the last save used, and lets you change it. A new limit applies after a restart. Usage is also written to the SDK console on every save, as a warning from 80% of the limit.
+The mod needs no setup. On every save, it writes to the SDK console how many entity references the save uses, as a warning from 80% of the limit.
 
-The limit is stored as `limit` in the `[general]` section of `mods\entitylimitextender.ini`. It can be up to 10,000,000. Each reference takes 8 bytes in the table, so the default of 2,000,000 takes 16 MB while saving or loading.
+The default limit of 2,000,000 should be enough for almost any mission. To change it, create `entitylimitextender.ini` in the `mods` folder with the limit you want, and restart the game:
+
+```ini
+[general]
+limit = 3000000
+```
+
+The limit can be up to 10,000,000. Each reference takes 8 bytes in the table, so the default takes 16 MB while saving or loading.
 
 ### Good to know
 
@@ -28,7 +35,7 @@ The limit is stored as `limit` in the `[general]` section of `mods\entitylimitex
 
 ## Game updates
 
-The mod has no addresses in it. Each time the game starts, it works out what to change from the game's own executable, so most game updates need no update of the mod. If it finds anything it doesn't recognize, it changes nothing and says why in the SDK console and the **ENTITY LIMIT** window.
+The mod has no addresses in it. Each time the game starts, it works out what to change from the game's own executable, so most game updates need no update of the mod. If it finds anything it doesn't recognize, it changes nothing and says why in the SDK console.
 
 See [docs/UPDATING.md](docs/UPDATING.md) for how it works, how to check a new version of the game, and what to do when a check fails.
 
